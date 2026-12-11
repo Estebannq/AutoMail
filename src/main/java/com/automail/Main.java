@@ -1,49 +1,31 @@
 package com.automail;
 
-import com.automail.models.*;
-import com.automail.services.GestorCorreos;
-
-import java.time.LocalDateTime;
+import com.automail.models.Correo;
+import com.automail.models.Destinatario;
+import com.automail.services.ServicioEmail;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        GestorCorreos gestor = new GestorCorreos();
+        String email = System.getenv("EMAIL_USUARIO");
+        String password = System.getenv("EMAIL_PASSWORD");
 
-        Destinatario d1 = new Destinatario(
-                "Juan Esteban",
-                "juan@example.com"
+        ServicioEmail servicio = new ServicioEmail(
+                email, password
         );
 
-        gestor.registrarDestinatario(d1);
+        Destinatario destinatario = new Destinatario(
+                "Juan Esteban", email
+        );
 
         Correo correo = new Correo(
-                "Prueba AutoMail",
-                "Hola, este es mi primer correo automático."
+                "Prueba de AutoMail",
+                "Hola, este es mi primer correo enviado desde Java."
         );
 
-        correo.agregarDestinatario(d1);
+        correo.agregarDestinatario(destinatario);
 
-        CorreoProgramado programado = new CorreoProgramado(
-                correo,
-                LocalDateTime.now().plusMinutes(5)
-        );
-
-        gestor.programarCorreo(programado);
-
-        System.out.println("=== AUTOMAIL ===");
-
-        System.out.println("\nDestinatarios registrados:");
-        gestor.mostrarDestinatarios();
-
-        System.out.println("\nInformación del correo:");
-        System.out.println(correo);
-
-        System.out.println("\nFecha de envío:");
-        System.out.println(programado.getFechaEnvio());
-
-        System.out.println("\nEstado:");
-        System.out.println(programado.getEstado());
+        servicio.enviarCorreo(correo);
     }
 }
